@@ -1,0 +1,14 @@
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: tenderradar
+      POSTGRES_PASSWORD: tenderradar
+      POSTGRES_DB: tenderradar
+    ports:
+    - "5439:5432"
+    volumes:
+    - db_data:/var/lib/postgresql/data
+volumes:
+  db_data:
+
