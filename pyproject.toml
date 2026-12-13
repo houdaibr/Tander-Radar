@@ -14,10 +14,12 @@ dependencies = [
     "psycopg[binary]>=3.3.9",
     "pydantic-settings>=2.16.3",
     "sqlalchemy>=2.1.9",
+    "tenacity>=9.2.1",
 ]
 
 [project.scripts]
 tenderradar = "tenderradar:main"
+tenderradar-collect = "tenderradar.collector.run:main"
 
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14.0"]

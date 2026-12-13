@@ -1,0 +1,8 @@
+{
+  "query": "place-of-performance=FRA AND publication-date>=20261127",
+  "fields": ["publication-number", "notice-title", "buyer-name", "notice-type",
+    "publication-date", "deadline-receipt-tender-date-lot",
+    "place-of-performance", "classification-cpv", "estimated-value-lot"],
+  "limit": 5,
+  "page": 1
+}
