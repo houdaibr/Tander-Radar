@@ -16,10 +16,8 @@ def is_temporary(error: BaseException) -> bool:
     if isinstance(error, httpx.TransportError):
         return True
 
-    return (
-        isinstance(error, httpx.HTTPStatusError)
-        and (error.response.status_code == 429
-        or error.response.status_code >= 500)
+    return isinstance(error, httpx.HTTPStatusError) and (
+        error.response.status_code == 429 or error.response.status_code >= 500
     )
 
 
