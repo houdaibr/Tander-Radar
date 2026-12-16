@@ -4,6 +4,7 @@ from typing import Any
 
 import httpx
 
+from tenderradar.collector.nuts import to_nuts
 from tenderradar.collector.retry import send_with_retry
 from tenderradar.domain.tender import Tender
 
@@ -47,7 +48,7 @@ def to_tender(record: dict[str, Any]) -> Tender:
         published_on=date.fromisoformat(record["dateparution"]),
         url=record["url_avis"],
         deadline=datetime.fromisoformat(deadline) if deadline else None,
-        places=record.get("code_departement") or [],
+        places=to_nuts(record.get("code_departement") or []),
         linked_ids=record.get("annonce_lie") or [],
         raw=record,
     )

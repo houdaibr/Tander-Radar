@@ -13,5 +13,5 @@
 | [Architecture](docs/architecture.md)     | High-level flow, components, environments                          |
 | [Glossary](docs/glossary.md)             | Public procurement vocabulary                                      |
 | [Roadmap](docs/roadmap.md)               | Build phases and steps, in order                                   |
-| [Build guide](docs/build-guide.md)       | What to build in each step, hints, then the code (phases 0–1)      |
+| [Build guide](docs/build-guide.md)       | What to build in each step, hints, then the code (phases 0–2)      |
 | [Understanding](docs/understanding.md)   | My questions and short answers, for revision                       |

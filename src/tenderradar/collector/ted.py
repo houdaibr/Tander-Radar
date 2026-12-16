@@ -20,6 +20,15 @@ FIELDS = [
     "place-of-performance",
     "classification-cpv",
     "estimated-value-lot",
+    "title-lot",
+    "description-proc",
+    "description-lot",
+    "contract-nature",
+    "duration-period-value-lot",
+    "duration-period-unit-lot",
+    "selection-criterion-description-lot",
+    "award-criterion-description-lot",
+    "document-url-lot",
 ]
 
 
