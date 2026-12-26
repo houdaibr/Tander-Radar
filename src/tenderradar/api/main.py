@@ -4,7 +4,7 @@ from fastapi import Depends, FastAPI
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from tenderradar.api import tenders, companies
+from tenderradar.api import companies, tenders
 from tenderradar.db.session import get_session
 
 app = FastAPI(title="TenderRadar")
@@ -18,4 +18,3 @@ def health(session: Annotated[Session, Depends(get_session)]) -> dict[str, str]:
 
 app.include_router(tenders.router)
 app.include_router(companies.router)
-

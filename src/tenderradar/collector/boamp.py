@@ -37,6 +37,7 @@ class BoampClient:
                 return
             offset += PAGE_SIZE
 
+
 def walk_cpv(node: Any) -> Iterator[str]:
     if isinstance(node, dict):
         if node.get("@listName") == "cpv" and "#text" in node:
@@ -56,6 +57,7 @@ def read_cpv_codes(record: dict[str, Any]) -> list[str]:
         return []
     return list(dict.fromkeys(walk_cpv(json.loads(donnees))))
 
+
 def to_tender(record: dict[str, Any]) -> Tender:
     deadline = record.get("datelimitereponse")
     return Tender(
@@ -68,7 +70,7 @@ def to_tender(record: dict[str, Any]) -> Tender:
         url=record["url_avis"],
         deadline=datetime.fromisoformat(deadline) if deadline else None,
         places=to_nuts(record.get("code_departement") or []),
-        cpv_codes=read_cpv_codes(record) ,
+        cpv_codes=read_cpv_codes(record),
         linked_ids=record.get("annonce_lie") or [],
         raw=record,
     )

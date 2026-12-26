@@ -11,8 +11,6 @@ def names_place(place: str) -> ColumnElement[bool]:
     return select(code).where(code.startswith(place, autoescape=True)).exists()
 
 
-
-
 def in_place(place: str) -> ColumnElement[bool]:
     matches = names_place(place)
     if not place.startswith("FR"):
@@ -39,8 +37,8 @@ def find_tenders(
 ) -> tuple[list[TenderRow], int]:
     no_deadline = TenderRow.deadline.is_(None)
     valid_deadline = TenderRow.deadline >= func.current_date()
-    no_duplicate=TenderRow.duplicate_of.is_(None)
-    conditions = [is_call(), or_(no_deadline, valid_deadline),no_duplicate]
+    no_duplicate = TenderRow.duplicate_of.is_(None)
+    conditions = [is_call(), or_(no_deadline, valid_deadline), no_duplicate]
     if place:
         conditions.append(in_place(place))
     if deadline_after:

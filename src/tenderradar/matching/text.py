@@ -1,10 +1,9 @@
 import json
 import re
-from typing import Any, Iterator
+from collections.abc import Iterator
+from typing import Any
 
 from tenderradar.db.models import TenderRow
-
-
 
 MAX_CHARS = 4000
 PROJECT = "cac:ProcurementProject"
@@ -38,6 +37,8 @@ def strings(node: Any) -> Iterator[str]:
             yield from strings(value)
     elif isinstance(node, str):
         yield node
+
+
 def projects(node: Any) -> Iterator[dict[str, Any]]:
     """Every cac:ProcurementProject: the notice's own, and one per lot."""
     if isinstance(node, dict):
@@ -49,6 +50,7 @@ def projects(node: Any) -> Iterator[dict[str, Any]]:
     elif isinstance(node, list):
         for value in node:
             yield from projects(value)
+
 
 def legacy_strings(node: Any) -> Iterator[str]:
     """The subject of an FNSimple, MAPA or DSP notice, without the boilerplate."""
@@ -88,6 +90,7 @@ def ted_text(raw: dict[str, Any]) -> str:
     )
     return " ".join([*title, *body])
 
+
 def pick_language(texts: Any) -> list[str]:
     if not isinstance(texts, dict):
         return []
@@ -95,6 +98,7 @@ def pick_language(texts: Any) -> list[str]:
         if language in texts:
             return list(texts[language])
     return list(next(iter(texts.values()), []))
+
 
 def tender_text(row: TenderRow) -> str:
     if row.source == "boamp":

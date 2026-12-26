@@ -25,6 +25,6 @@ def test_judge_reads_the_score() -> None:
     http = httpx.Client(transport=httpx.MockTransport(fake))
     verdict = judge(http, company, tender)
     assert verdict is not None
-    assert verdict.score==82
-    assert verdict.reasons==["Bon secteur"]
-    assert verdict.red_flags==[]
+    assert verdict.score == 82
+    assert verdict.reasons == ["Bon secteur"]
+    assert verdict.red_flags == []

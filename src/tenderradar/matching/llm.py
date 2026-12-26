@@ -24,10 +24,11 @@ Entreprise : jardinage, espaces verts. Avis : tonte des pelouses de la ville. Li
 {"score": 30, "reasons": ["Le métier correspond, mais le lieu est trop loin"], "red_flags": ["Lieu trop loin"]}"""
 )
 
+
 class LlmVerdict(BaseModel):
-    score:int=Field(ge=0, le=100)
-    reasons: list[str]=Field(default_factory=list, max_length=3)
-    red_flags:list[str]=Field(default_factory=list)
+    score: int = Field(ge=0, le=100)
+    reasons: list[str] = Field(default_factory=list, max_length=3)
+    red_flags: list[str] = Field(default_factory=list)
 
 
 def profile_prompt(company: CompanyRow) -> str:
@@ -84,6 +85,7 @@ def ask(http: httpx.Client, company: CompanyRow, tender: TenderRow) -> str:
     )
     response.raise_for_status()
     return response.json()["choices"][0]["message"]["content"]
+
 
 def judge(http, company, tender) -> LlmVerdict | None:
     for attempt in (1, 2):

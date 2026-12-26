@@ -8,14 +8,19 @@ from sqlalchemy.orm import Session
 from tenderradar.db.match_queries import upsert_match
 from tenderradar.db.models import CompanyRow, MatchRow, TenderRow
 from tenderradar.db.session import SessionLocal
-from tenderradar.matching.embeddings import refresh_texts, embed_tenders, embed_companies
+from tenderradar.matching.embeddings import (
+    embed_companies,
+    embed_tenders,
+    refresh_texts,
+)
 from tenderradar.matching.llm import judge
 from tenderradar.matching.retrieval import candidates
 
 log = logging.getLogger(__name__)
 N_CANDIDATES = 50
 
-def judged_hashes(session:Session, company_id: int) -> dict[int, str | None]:
+
+def judged_hashes(session: Session, company_id: int) -> dict[int, str | None]:
     rows = session.execute(
         select(MatchRow.tender_id, MatchRow.text_hash).where(
             MatchRow.company_id == company_id
@@ -23,7 +28,8 @@ def judged_hashes(session:Session, company_id: int) -> dict[int, str | None]:
     ).all()
     return dict(rows)
 
-def main()->None:
+
+def main() -> None:
     logging.basicConfig(
         level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s"
     )
@@ -36,21 +42,19 @@ def main()->None:
         log.info("tenders embedded: %d", embed_tenders(session, http))
         session.commit()
         for company in session.scalars(select(CompanyRow)):
-            done=judged_hashes(session,company.id)
-            for tender_id in candidates(session,company,N_CANDIDATES):
-                tender=session.get(TenderRow,tender_id)
+            done = judged_hashes(session, company.id)
+            for tender_id in candidates(session, company, N_CANDIDATES):
+                tender = session.get(TenderRow, tender_id)
                 if tender is None:
                     continue
-                if done.get(tender_id)==tender.text_hash:
-                    unchanged+=1
+                if done.get(tender_id) == tender.text_hash:
+                    unchanged += 1
                     continue
-                verdict=judge(http,company,tender)
+                verdict = judge(http, company, tender)
                 if verdict is None:
-                    failed+=1
+                    failed += 1
                     continue
-                upsert_match(
-                    session, company.id, tender_id, verdict, tender.text_hash
-                )
+                upsert_match(session, company.id, tender_id, verdict, tender.text_hash)
                 session.commit()
                 judged += 1
     log.info(
@@ -59,7 +63,4 @@ def main()->None:
         unchanged,
         failed,
         time.monotonic() - started,
-        )
-
-
-
+    )

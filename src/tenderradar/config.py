@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     llm_api_key: str = "ollama"
     llm_model: str = "qwen2.5:3b-instruct"
 
+
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
-

@@ -22,7 +22,7 @@ DEMO_COMPANIES: list[dict[str, Any]] = [
         "cpv_codes": ["72000000", "72267000", "72500000", "48000000"],
         "certifications": ["ISO 27001"],
         "excluded_words": ["imprimante", "photocopieur"],
-        "works_remotely":True
+        "works_remotely": True,
     },
     {
         "name": "Propreté Île-de-France",
@@ -37,7 +37,7 @@ DEMO_COMPANIES: list[dict[str, Any]] = [
         "cpv_codes": ["90910000", "90911200", "90919200", "90911000"],
         "certifications": ["Qualipropre"],
         "excluded_words": ["voirie"],
-        "works_remotely":False
+        "works_remotely": False,
     },
     {
         "name": "Toitures du Rhône",
@@ -52,18 +52,21 @@ DEMO_COMPANIES: list[dict[str, Any]] = [
         "cpv_codes": ["45261000", "45261210", "45261410", "45260000"],
         "certifications": ["Qualibat"],
         "excluded_words": [],
-        "works_remotely":False
+        "works_remotely": False,
     },
 ]
 
+
 def save_demo_companies(session: Session) -> None:
-    statement= insert(CompanyRow).values(DEMO_COMPANIES)
+    statement = insert(CompanyRow).values(DEMO_COMPANIES)
     columns_to_update = {
         name: statement.excluded[name] for name in DEMO_COMPANIES[0] if name != "name"
     }
     session.execute(
         statement.on_conflict_do_update(index_elements=["name"], set_=columns_to_update)
     )
+
+
 def main() -> None:
     with SessionLocal() as session:
         save_demo_companies(session)

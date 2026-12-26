@@ -18,10 +18,17 @@ SHARED = (
     "cardinality(array(select unnest(tenders.cpv_codes)"
     " intersect select unnest(:codes)))"
 )
-def open_conditions() -> list[Any]:
-    return [is_call(),TenderRow.duplicate_of.is_(None),or_((TenderRow.deadline.is_(None)),TenderRow.deadline>=func.current_date())]
 
-def by_cpv(session: Session, company: CompanyRow,where: list[Any]) -> list[int]:
+
+def open_conditions() -> list[Any]:
+    return [
+        is_call(),
+        TenderRow.duplicate_of.is_(None),
+        or_((TenderRow.deadline.is_(None)), TenderRow.deadline >= func.current_date()),
+    ]
+
+
+def by_cpv(session: Session, company: CompanyRow, where: list[Any]) -> list[int]:
     if not company.cpv_codes:
         return []
     codes = bindparam("codes", value=company.cpv_codes, type_=ARRAY(String))
@@ -34,13 +41,16 @@ def by_cpv(session: Session, company: CompanyRow,where: list[Any]) -> list[int]:
         )
     )
 
+
 def keywords(company: CompanyRow) -> str:
     words = re.findall(rf"\w{{{MIN_WORD},}}", company.services.lower())
     return " OR ".join(dict.fromkeys([*words, *company.certifications]))
-def by_text(session: Session, company: CompanyRow,where: list[Any]) -> list[int]:
+
+
+def by_text(session: Session, company: CompanyRow, where: list[Any]) -> list[int]:
     query = func.websearch_to_tsquery("french", keywords(company))
     rank = func.ts_rank(TenderRow.search_vector, query)
-    return  list(
+    return list(
         session.scalars(
             select(TenderRow.id)
             .where(*where, TenderRow.search_vector.op("@@")(query))
@@ -48,10 +58,21 @@ def by_text(session: Session, company: CompanyRow,where: list[Any]) -> list[int]
             .limit(PER_LIST)
         )
     )
-def by_vector(session: Session, company: CompanyRow,where: list[Any]) -> list[int]:
+
+
+def by_vector(session: Session, company: CompanyRow, where: list[Any]) -> list[int]:
     if company.embedding is None:
         return []
-    return list(session.scalars(select(TenderRow.id).where(*where, TenderRow.embedding.is_not(None)).order_by(TenderRow.embedding.cosine_distance(company.embedding)).limit(PER_LIST)))
+    return list(
+        session.scalars(
+            select(TenderRow.id)
+            .where(*where, TenderRow.embedding.is_not(None))
+            .order_by(TenderRow.embedding.cosine_distance(company.embedding))
+            .limit(PER_LIST)
+        )
+    )
+
+
 def fuse(rankings: list[list[int]], k: int = RRF_K) -> list[int]:
     scores: dict[int, float] = {}
     for ranking in rankings:
@@ -59,12 +80,17 @@ def fuse(rankings: list[list[int]], k: int = RRF_K) -> list[int]:
             scores[tender_id] = scores.get(tender_id, 0.0) + 1 / (k + position)
     return sorted(scores, key=lambda i: (-scores[i], i))
 
-def rank(session: Session, company: CompanyRow,where: list[Any]) -> list[int]:
-    return fuse([
-        by_cpv(session, company,where),
-        by_text(session, company,where),
-        by_vector(session, company,where),
-    ])
+
+def rank(session: Session, company: CompanyRow, where: list[Any]) -> list[int]:
+    return fuse(
+        [
+            by_cpv(session, company, where),
+            by_text(session, company, where),
+            by_vector(session, company, where),
+        ]
+    )
+
+
 def candidates(session: Session, company: CompanyRow, n: int) -> list[int]:
     anywhere = rank(session, company, open_conditions())
     if not company.regions:

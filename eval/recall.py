@@ -9,9 +9,9 @@ from tenderradar.matching.retrieval import candidates
 
 CUTOFFS = [20, 50, 100, 200]
 
-def main()->None:
+
+def main() -> None:
     labels = json.loads(Path("eval/labels.json").read_text(encoding="utf-8"))
-    res=[]
     wanted = {
         (row["company"], row["source"], row["source_id"])
         for row in labels
@@ -29,13 +29,9 @@ def main()->None:
                     session.get(TenderRow, i) for i in candidates(session, company, n)
                 )
                 found = {(company.name, t.source, t.source_id) for t in tenders}
-                kept=len(good & found)
+                kept = len(good & found)
                 print(f"  recall@{n:>3} = {kept / len(good):.0%}")
-if __name__=="__main__":
+
+
+if __name__ == "__main__":
     main()
-
-
-
-
-
-

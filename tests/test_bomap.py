@@ -5,7 +5,7 @@ from typing import Any
 
 import httpx
 
-from tenderradar.collector.boamp import BoampClient, to_tender, read_cpv_codes
+from tenderradar.collector.boamp import BoampClient, read_cpv_codes, to_tender
 
 FIXTURE = Path(__file__).parent / "fixtures" / "boamp_page.json"
 
@@ -43,23 +43,29 @@ def test_fetch_since_sends_the_date_and_stops_on_a_short_page() -> None:
     assert len(records) == len(page["results"])
     assert len(requests) == 1
     assert requests[0].url.params["where"] == "dateparution>=date'2026-11-27'"
+
+
 def test_read_cpv_codes_from_an_old_format_notice():
     donnees = {
         "natureMarche": {"codeCPV": {"objetPrincipal": {"classPrincipale": "24000000"}}}
     }
     record = {"donnees": json.dumps(donnees)}
-    assert read_cpv_codes(record)==["24000000"]
+    assert read_cpv_codes(record) == ["24000000"]
+
+
 def test_read_cpv_codes_from_an_eforms_notice():
     main = {"cbc:ItemClassificationCode": {"@listName": "cpv", "#text": "90700000"}}
     extra = {"cbc:ItemClassificationCode": {"@listName": "cpv", "#text": "90711000"}}
     donnees = {
-    "EFORMS": {
-        "cac:MainCommodityClassification": main,
-        "cac:AdditionalCommodityClassification": [extra, main],
-    }
+        "EFORMS": {
+            "cac:MainCommodityClassification": main,
+            "cac:AdditionalCommodityClassification": [extra, main],
+        }
     }
     record = {"donnees": json.dumps(donnees)}
-    assert read_cpv_codes(record)==["90700000","90711000"]
+    assert read_cpv_codes(record) == ["90700000", "90711000"]
+
+
 def test_read_cpv_codes_without_donnees():
     record = {"donnees": json.dumps({})}
-    assert read_cpv_codes(record)==[]
+    assert read_cpv_codes(record) == []
