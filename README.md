@@ -14,4 +14,5 @@
 | [Glossary](docs/glossary.md)             | Public procurement vocabulary                                      |
 | [Roadmap](docs/roadmap.md)               | Build phases and steps, in order                                   |
 | [Build guide](docs/build-guide.md)       | What to build in each step, hints, then the code (phases 0–2)      |
+| [Step guide](docs/step-guide.md)         | The steps of matching, phases 3 and 5                              |
 | [Understanding](docs/understanding.md)   | My questions and short answers, for revision                       |
