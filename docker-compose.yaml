@@ -1,6 +1,7 @@
 services:
   db:
     image: pgvector/pgvector:pg17
+    restart: unless-stopped
     environment:
       POSTGRES_USER: tenderradar
       POSTGRES_PASSWORD: tenderradar
@@ -9,6 +10,14 @@ services:
     - "5439:5432"
     volumes:
     - db_data:/var/lib/postgresql/data
+  ollama:
+    image: ollama/ollama:rocm
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
 volumes:
   db_data:
+  ollama_models:
 

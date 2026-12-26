@@ -27,3 +27,11 @@ class TenderDetail(TenderSummary):
 class TenderPage(BaseModel):
     items: list[TenderSummary]
     total: int
+class MatchOut(BaseModel):
+    tender:TenderSummary
+    score:int
+    reasons:list[str]
+    red_flags:list[str]
+class MatchPage(BaseModel):
+    items: list[MatchOut]
+    total: int

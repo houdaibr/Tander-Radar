@@ -9,6 +9,7 @@ import httpx
 
 from tenderradar.collector import boamp, ted
 from tenderradar.db.checkpoint_repository import get_checkpoint, save_checkpoint
+from tenderradar.db.duplicates import mark_duplicates
 from tenderradar.db.session import SessionLocal
 from tenderradar.db.tender_repository import upsert_tenders
 from tenderradar.domain.tender import Tender
@@ -56,3 +57,6 @@ def main() -> None:
     with httpx.Client(timeout=30) as http:
         collect("boamp", boamp.BoampClient(http).fetch_since, boamp.to_tender)
         collect("ted", ted.TedClient(http).fetch_since, ted.to_tender)
+    with SessionLocal() as session:
+        log.info("duplicates: %d marked", mark_duplicates(session))
+        session.commit()

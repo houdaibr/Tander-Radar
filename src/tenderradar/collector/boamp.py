@@ -1,3 +1,4 @@
+import json
 from collections.abc import Iterator
 from datetime import date, datetime
 from typing import Any
@@ -36,6 +37,24 @@ class BoampClient:
                 return
             offset += PAGE_SIZE
 
+def walk_cpv(node: Any) -> Iterator[str]:
+    if isinstance(node, dict):
+        if node.get("@listName") == "cpv" and "#text" in node:
+            yield node["#text"]
+        if isinstance(node.get("classPrincipale"), str):
+            yield node["classPrincipale"]
+        for value in node.values():
+            yield from walk_cpv(value)
+    elif isinstance(node, list):
+        for value in node:
+            yield from walk_cpv(value)
+
+
+def read_cpv_codes(record: dict[str, Any]) -> list[str]:
+    donnees = record.get("donnees")
+    if not donnees:
+        return []
+    return list(dict.fromkeys(walk_cpv(json.loads(donnees))))
 
 def to_tender(record: dict[str, Any]) -> Tender:
     deadline = record.get("datelimitereponse")
@@ -49,6 +68,7 @@ def to_tender(record: dict[str, Any]) -> Tender:
         url=record["url_avis"],
         deadline=datetime.fromisoformat(deadline) if deadline else None,
         places=to_nuts(record.get("code_departement") or []),
+        cpv_codes=read_cpv_codes(record) ,
         linked_ids=record.get("annonce_lie") or [],
         raw=record,
     )
